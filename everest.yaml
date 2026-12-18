@@ -1,0 +1,7 @@
+- Name: LoennAsciiTiles
+  Version: 1.0.0
+  Dependencies:
+    - Name: Everest
+      Version: 1.0.0
+    - Name: LoennScripts
+      Version: 1.0.0
