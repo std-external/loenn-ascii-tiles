@@ -31,6 +31,24 @@
 2. 点你要填的房间（和放实体一样点一下）。
 3. 在弹窗里填参数，`Run Script`。
 
+### 列表里没有？特别是 Clöver 等内置 LoennScripts 的编辑器
+
+Lönn 的 LoennScripts 只从「Everest 模组」里找外部脚本：`Celeste/Mods/<任意 mod>/Loenn/scripts/*.lua`
+（带 `everest.yaml` 的文件夹或 zip，也就是本仓库根目录那样，或 release 里的 `LoennAsciiTiles-1.0.0.zip`）。
+如果编辑器把 LoennScripts 内置了、但没去扫 `Mods/`（或在设置里没指对 Celeste 目录），就会看不到本 mod。
+
+两个绕法都不用改编辑器：
+
+- **用 LoennScripts 自带脚本**：scripts 工具的列表里选 `_Register Script`（`_Run From File` 也行），
+  `from` 文件选本仓库的 `Loenn/scripts/asciiToTiles.lua`，`cloneFile=true`、`name` 随便起个
+  （比如 `asciiToTiles`）→ 它会把脚本存进 LoennScripts 自己的持久化里并立刻出现在脚本列表，
+  之后就像普通脚本一样用（参数窗口照常弹）。`_Run From File` 则是每次都临时跑一次。
+- **塞进内置脚本目录**：在编辑器安装目录里找到 LoennScripts 自带的 `scripts` 文件夹
+  （里面有 `replaceTiles.lua`、`speenChange.lua` 这些），把 `asciiToTiles.lua` 放进去，重启。
+
+还不行就看编辑器的 `run.log`（Lönn 在 `%LocalAppData%/Loenn/run.log`，
+macOS 在 `~/Library/Application Support/Lönn/run.log`）里有没有 `Failed to load script` / traceback。
+
 参数（`parameters`）：
 
 | 参数 | 默认 | 说明 |
