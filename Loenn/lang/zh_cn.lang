@@ -1,0 +1,4 @@
+# ASCII To Tiles 工具插件的简体中文名字（Clöver 默认中文界面用）
+
+tools.name.asciiToTiles=ASCII 点阵转方块
+tools.description.asciiToTiles=按 ASCII 点阵逐格填写房间的实体方块（指定哪个字符是方块 + 外围横竖边框厚度）

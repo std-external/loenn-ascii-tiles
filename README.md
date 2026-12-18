@@ -1,62 +1,54 @@
 # loenn-ascii-tiles
 
 把一张 **ASCII 点阵**（一个字符 = 一格 8×8 像素）直接变成 Celeste 房间里的实体方块（fg tiles），
-不用再对着 Lönn 一格格数。
-
-两种用法：
+不用再对着编辑器一格格数。
 
 | 做法 | 适合 | 文件 |
 |---|---|---|
-| **Lönn 脚本**（推荐，在编辑器里点一下房间就生成，可 Ctrl+Z） | 在 Lönn 里画图的人 | `Loenn/scripts/asciiToTiles.lua` |
-| **Python 命令行**（不打开 Lönn，直接改 `.bin`） | 脚本化 / 批量 / 没装 LoennScripts | `python/ascii2room.py` |
+| **编辑器工具插件**（推荐：Clöver / Lönn 里点一下房间，填参数就生成，可 Ctrl+Z） | 在编辑器里画图的人 | `Loenn/tools/asciiToTiles.lua` |
+| **Lönn Scripts 脚本**（原版 Lönn + LoennScripts 的 scripts 工具；**Clöver 读不到它**） | 装了 LoennScripts 的原版 Lönn | `Loenn/scripts/asciiToTiles.lua` |
+| **Python 命令行**（不打开编辑器，直接改 `.bin`） | 脚本化 / 批量 | `python/ascii2room.py` |
 
 ---
 
-## 一、Lönn 脚本 `asciiToTiles`
+## 一、编辑器插件 `ASCII To Tiles`（Lönn / Clöver 都能用）
 
-这是一个 [Lönn](https://github.com/CelestialCartographers/Loenn) 的
-[LoennScripts](https://github.com/JaThePlayer/LoennScripts) 插件版 mod
-（目录结构是标准 Everest mod，`Loenn/scripts/` 里放脚本）。
+> **Clöver（LoennUltra）用户看这里**：Clöver 的批量脚本列表写死在它的 `src/scripts/registry.lua` 里，
+> LoennScripts 的外部脚本它**读不到**（`Loenn/scripts/` 不会被扫描）。所以本仓库带了一个
+> **独立工具插件** `Loenn/tools/asciiToTiles.lua`：不依赖 LoennScripts，Clöver 会像普通插件工具一样加载它
+> （Clöver 加载外部 `Loenn/tools/*.lua`、并读 `Loenn/lang/*.lang` 当工具名）。
+> 在 Clöver v1.1.27 实机验证过：日志 `Loaded tool 'asciiToTiles'`，工具列表里「脚本」分组下出现
+> **「ASCII 点阵转方块」**。
+
+| 编辑器 | 用哪个 | 说明 |
+|---|---|---|
+| **Clöver / LoennUltra** | `Loenn/tools/asciiToTiles.lua` | 独立工具，不需要 LoennScripts；带自己的参数面板窗口 |
+| 原版 Lönn 1.0.x | `Loenn/tools/asciiToTiles.lua` | 同上，直接当工具用（也不用装 LoennScripts） |
+| 原版 Lönn + LoennScripts | `Loenn/scripts/asciiToTiles.lua` | scripts 工具里的脚本版（两样都放，互不冲突） |
 
 ### 安装
 
-1. 装好 Everest、Lönn 和 **LoennScripts**（scripts 工具在 Lönn 里就是它提供的）。
-2. 把本目录（整个 `loenn-ascii-tiles` 文件夹，里面有 `everest.yaml` 和 `Loenn/`）
-   复制/软链到 Celeste 的 `Mods/` 目录里。
-3. 重启 Lönn。
+1. 把本目录（整个文件夹，含 `everest.yaml` + `Loenn/`）复制到 Celeste 的 `Mods/` 目录（或者放 `LoennAsciiTiles-*.zip`）。
+2. 重启编辑器（Clöver / Lönn）。
+3. 工具栏会多一个工具 **ASCII 点阵转方块** / **ASCII To Tiles**（分组「脚本 / Scripts」里，或者直接在工具列表搜 `ascii`）。
+   - 原版 Lönn 的工具名来自 lang 文件，英文界面显示 `ASCII To Tiles`。
+   - 如果没出现：看 `run.log`（`%LocalAppData%/Loenn/run-*.log`，macOS 在 `~/Library/Application Support/Lönn/run-*.log`）
+     里有没有 `Loaded tool 'asciiToTiles'`。
 
 ### 使用
 
-1. 选 Lönn 的 `scripts` 工具，列表里会出现 **ASCII To Tiles**（来源写 `LoennAsciiTiles`）。
-2. 点你要填的房间（和放实体一样点一下）。
-3. 在弹窗里填参数，`Run Script`。
+1. 选这个工具。
+2. **点一下要填的房间里任意位置** → 弹出参数面板（面板会记住上次的值，下次点房间不用重填）。
+3. 填参数 → **Run**；出错时面板不关、提示写在通知里，改完再 Run；成功会提示 `lvl_x: WxH tiles, N solid`。
+4. 不满意 **Ctrl+Z** 撤回（走编辑器的 history 快照）。
 
-### 列表里没有？特别是 Clöver 等内置 LoennScripts 的编辑器
-
-Lönn 的 LoennScripts 只从「Everest 模组」里找外部脚本：`Celeste/Mods/<任意 mod>/Loenn/scripts/*.lua`
-（带 `everest.yaml` 的文件夹或 zip，也就是本仓库根目录那样，或 release 里的 `LoennAsciiTiles-1.0.0.zip`）。
-如果编辑器把 LoennScripts 内置了、但没去扫 `Mods/`（或在设置里没指对 Celeste 目录），就会看不到本 mod。
-
-两个绕法都不用改编辑器：
-
-- **用 LoennScripts 自带脚本**：scripts 工具的列表里选 `_Register Script`（`_Run From File` 也行），
-  `from` 文件选本仓库的 `Loenn/scripts/asciiToTiles.lua`，`cloneFile=true`、`name` 随便起个
-  （比如 `asciiToTiles`）→ 它会把脚本存进 LoennScripts 自己的持久化里并立刻出现在脚本列表，
-  之后就像普通脚本一样用（参数窗口照常弹）。`_Run From File` 则是每次都临时跑一次。
-- **塞进内置脚本目录**：在编辑器安装目录里找到 LoennScripts 自带的 `scripts` 文件夹
-  （里面有 `replaceTiles.lua`、`speenChange.lua` 这些），把 `asciiToTiles.lua` 放进去，重启。
-
-还不行就看编辑器的 `run.log`（Lönn 在 `%LocalAppData%/Loenn/run.log`，
-macOS 在 `~/Library/Application Support/Lönn/run.log`）里有没有 `Failed to load script` / traceback。
-
-参数（`parameters`）：
+参数：
 
 | 参数 | 默认 | 说明 |
 |---|---|---|
-| `gridFile` | 空 | ASCII 点阵的 `.txt` 文件路径（用文件选择按钮选） |
-| `gridText` | 空 | 不想用文件时，直接在这里写点阵，行用 `;` 分隔（`gridFile` 非空时忽略） |
-| `solidChar` | `#` | **哪个字符算实体方块**（必须正好一个字符） |
-| `solidTile` | `3` | 这个实体方块用哪种 FG 地形（下拉：3=Snow、7=Cement、1=Dirt…，选名字，存的是地形字符） |
+| `gridFile` | 空 | ASCII 点阵的 `.txt` 文件（面板里是路径输入框，点右边文件夹图标选文件） |
+| `solidChar` | `#` | **哪个字符算实体方块**（必须正好一个非空白字符） |
+| `solidTile` | `3` | 这个实体方块用哪种 FG 地形（下拉：3=Snow、7=Cement、1=Dirt…，选名字、存的是地形字符） |
 | `borderTile` | `7` | 外围那圈「另一种实体方块」用的地形（下拉同上） |
 | `borderHorizontal` | `1` | 外围边框 **左右** 各加多少格（横向厚度） |
 | `borderVertical` | `1` | 外围边框 **上下** 各加多少格（纵向厚度） |
@@ -70,9 +62,8 @@ macOS 在 `~/Library/Application Support/Lönn/run.log`）里有没有 `Failed t
 - 每行长度可以不一样，短的行右边按空气补齐；行数 = 非尾部空行数（文件末尾的空行会被忽略）。
 - 点阵第 1 行 = 房间最上面一行，第 1 列 = 最左边一列。
 - 外围边框是个矩形环：左右 `borderHorizontal` 格厚、上下 `borderVertical` 格厚。
-- 原房间已有的 fg tiles 会被整层替换；bg、实体、装饰都不动；房间大小改变时实体跟着房间走（Loenn 的
-  `directionalResize`）。脚本每步都有校验，出错不会留下改了一半的房间。
-- LoennScripts 会记快照，不满意 **Ctrl+Z** 撤回。
+- 原房间已有的 fg tiles 会被整层替换；bg、实体、装饰都不动；房间大小改变时实体跟着房间走。
+  所有校验（参数 / 读文件 / 放不下）都在改房间之前做完，出错不会留下改了一半的房间。
 
 示例点阵见 `examples/room.txt`：
 
@@ -136,18 +127,26 @@ python3 python/ascii2room.py new-room MyMap.bin lvl_demo room.txt --player 2,14 
 - 地图读写：对原版 27 张 `.bin`（`Content/Maps/*.bin`）做 解开→重新打包→再解开 的往返，内容逐字段一致，体积 1.00×。
 - 生成结果：用 celeste-next-gym（`gym` CLI）的解码/模拟器 `check` 检查新建的房间 → `status: ok`
   （能加载、30 帧模拟正常、不死亡），并渲染出图确认雪地/水泥两种方块都在正确位置。
-- Lönn 脚本：用 Lönn v1.0.13 的 `structs.room` / `structs.tiles` / `utils.matrix` 模块在 LuaJIT 里跑
-  （`test/test_loenn_script.lua`），覆盖：文件点阵、`;` 内联点阵、偏移、`resizeRoom=false` 放不下报错、
-  `solidChar` 不是一个字符报错、多种非 `#` 字符全变空气、横竖不同厚度的边框。
+- **工具插件**（`Loenn/tools/asciiToTiles.lua`）：
+  - 实机：Clöver v1.1.27 macOS arm64 启动日志出现 `Loaded tool 'asciiToTiles'`，工具列表「脚本」分组里能看到中文名「ASCII 点阵转方块」。
+  - 无头：`test/test_tool_plugin.lua` 用 Clöver 源码（`LoennUltra/src`）和原版 Lönn v1.0.13 的
+    `structs.room` / `structs.tiles` / `utils.matrix` 各跑 32 条断言全过（点房间→弹面板→Run→改房间 / 快照 /
+    缓存失效 / 报错路径 / `resizeRoom=false` 偏移 / 横竖不同厚度边框 / 非 `#` 字符全变空气 / 字段类型）。
+- Lönn Scripts 脚本（`Loenn/scripts/asciiToTiles.lua`）：用 Lönn v1.0.13 的 `structs.room` / `structs.tiles` /
+  `utils.matrix` 在 LuaJIT 里跑（`test/test_loenn_script.lua`），覆盖：文件点阵、`;` 内联点阵、偏移、
+  `resizeRoom=false` 放不下报错、`solidChar` 不是一个字符报错、多种非 `#` 字符全变空气、横竖不同厚度的边框。
 
 ```bash
-# 需要 luajit 和一份 Lönn 的 love 包解压目录（下面路径按需改）
-luajit test/test_loenn_script.lua Loenn/scripts/asciiToTiles.lua examples/room.txt '#' 3 7 1 2 true 0 0 /tmp/out.lua
+# 需要 luajit 和一份编辑器源码/解包目录（下面路径按需改）
+LOENN_SRC=/path/to/LoennUltra/src luajit test/test_tool_plugin.lua          # 工具插件，32 项
+LOENN_LOVE_PATH=/path/to/Loenn-love-extracted luajit test/test_loenn_script.lua \
+    Loenn/scripts/asciiToTiles.lua examples/room.txt '#' 3 7 1 2 true 0 0 /tmp/out.lua
 ```
 
-> 没在真正的 Lönn 窗口里点过（无头环境）：脚本只用到 Lönn 自带的公开模块和
-> LoennScripts 脚本的标准接口（`name` / `parameters` / `fieldInformation` / `run(room, args)`），
-> 参数窗口的 `loennScripts.directFilepath`、`integer`、下拉选项写法都抄自 LoennScripts 自带脚本。
+> 没在真实窗口里点完整个参数面板流程（GUI 点击没自动化）：工具插件只用到 Lönn/Clöver 两边都有的公开模块
+> （`ui.forms.form`、`ui.ui_root`、`ui.widgets.utils`、`brushes.getMaterialLookup`、`snapshotUtils`、`history`）和
+> 普通工具的 `mouseclicked` / `getMaterials` / `setMaterial` / `draw` / `unselected` 接口，窗口创建写法照抄
+> Clöver 自带的 `ui/windows/scripts_panel.lua` 和 Lönn 的 `room_window.lua`。
 
 ## 出处 / 许可
 

@@ -1,0 +1,4 @@
+# English strings for the ASCII To Tiles tool plugin (also used by Clöver / LoennUltra)
+
+tools.name.asciiToTiles=ASCII To Tiles
+tools.description.asciiToTiles=Fill the room's solid tiles from an ASCII grid (solid character + border thickness)
